@@ -32,6 +32,17 @@ goal_y = 500
 # goal_size は変数
 goal_size = 30
 
+
+# フォント作成
+# None = デフォルトフォント
+# 80 = 文字サイズ
+font = pygame.font.Font(None, 80)
+
+# クリア判定
+# False = 未クリア
+# True = クリア済み
+clear = False
+
 # 速度管理
 clock = pygame.time.Clock()
 
@@ -57,22 +68,25 @@ while running:
     # key は変数
     key = pygame.key.get_pressed()
 
-    # ←キー
-    # K_LEFT は定数
-    if key[K_LEFT]:
-        x -= speed
+    # clearじゃない時だけ移動可能
+    if clear == False:
 
-    # →キー
-    if key[K_RIGHT]:
-        x += speed
+        # ←キー
+        # K_LEFT は定数
+        if key[K_LEFT]:
+            x -= speed
 
-    # ↑キー
-    if key[K_UP]:
-        y -= speed
+        # →キー
+        if key[K_RIGHT]:
+            x += speed
 
-    # ↓キー
-    if key[K_DOWN]:
-        y += speed
+        # ↑キー
+        if key[K_UP]:
+            y -= speed
+
+        # ↓キー
+        if key[K_DOWN]:
+            y += speed
 
     # 画面を黒でリセット
     # これがないとプレイヤー移動時に残像が残る
@@ -83,13 +97,28 @@ while running:
     # 第1引数 screen → 描画先
     # 第2引数 (255,255,255) → 色（白）
     # 第3引数 (x, y, 10, 10) → 位置とサイズ
-    pygame.draw.rect(screen, (255, 255, 255), (x, y, 10, 10))
+    chara = pygame.draw.rect(screen, (255, 255, 255), (x, y, 10, 10))
 
     # 緑色の四角を描画(ゴール)
     # 第1引数 screen → 描画先
     # 第2引数 (0, 255, 0) → 色（緑）
     # 第3引数 (goal_x, goal_y, goal_size, goal_size) → 位置とサイズ
-    pygame.draw.rect(screen,(0, 255, 0),(goal_x, goal_y, goal_size, goal_size))
+    goal = pygame.draw.rect(screen,(0, 255, 0),(goal_x, goal_y, goal_size, goal_size))
+
+    # 当たり判定
+    # 当たったらクリア済みになる
+    if chara.colliderect(goal):
+
+        clear = True
+
+    # クリア済みの場合
+    if clear:
+        # CLEAR文字表示
+        text = font.render("CLEAR",True,(255, 255, 0))
+        # 画面へ貼り付け
+        screen.blit(text, (300, 250))
+
+
 
     # 描画内容を実際の画面に反映する
     # display.update() は「画面反映」(これがないと描画されない)
